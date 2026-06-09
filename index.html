@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSE332: Industry Ethics & Legal Issues - Premium Tracker</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --panel-bg: rgba(255, 255, 255, 0.85);
+            --card-bg: #ffffff;
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --success-text: #065f46;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --danger-text: #991b1b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        header {
+            grid-column: span 2;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #1e3a8a, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            margin: 0.4rem 0 0;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar Dashboard Element */
+        .sidebar {
+            position: sticky;
+            top: 2rem;
+            height: fit-content;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin: 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-num {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-meta {
+            text-align: right;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .progress-container {
+            background: #e2e8f0;
+            border-radius: 999px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar {
+            background: linear-gradient(to right, #3b82f6, #10b981);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Matrix Tracking Map */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .matrix-cell {
+            aspect-ratio: 1;
+            background: #cbd5e1;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .matrix-cell.active-correct { background-color: var(--success); }
+        .matrix-cell.active-incorrect { background-color: var(--danger); }
+
+        /* Question Element Cards */
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .badge-num {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .badge-co {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            padding: 0.25rem 0.6rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-ui {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem 1.25rem;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--card-bg);
+            position: relative;
+        }
+
+        .option-ui:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .option-ui input {
+            margin-top: 0.25rem;
+            margin-right: 1rem;
+            accent-color: var(--primary);
+            transform: scale(1.15);
+        }
+
+        /* Diagnostic States */
+        .question-card.correct-card .option-ui.state-correct {
+            background-color: var(--success-light);
+            border-color: var(--success);
+            color: var(--success-text);
+            font-weight: 600;
+        }
+
+        .question-card.incorrect-card .option-ui.state-incorrect {
+            background-color: var(--danger-light);
+            border-color: var(--danger);
+            color: var(--danger-text);
+        }
+
+        .question-card.incorrect-card .option-ui.state-reveal {
+            background-color: var(--success-light);
+            border-color: var(--success);
+            color: var(--success-text);
+            border-style: dashed;
+        }
+
+        /* Detailed Panel Descriptions */
+        .explanation-panel {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--text-muted);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question-card.correct-card .explanation-panel {
+            display: block;
+            border-left-color: var(--success);
+        }
+
+        .question-card.incorrect-card .explanation-panel {
+            display: block;
+            border-left-color: var(--danger);
+        }
+
+        .panel-heading {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .opt-desc-line {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            header {
+                grid-column: span 1;
+            }
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="header-title">
+                <h1>CSE332: Industry Ethics and Legal Issues</h1>
+                <p>Practice Model Paper- By AKHIL R</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="quiz-space"></div>
+        </main>
+
+        <aside class="sidebar">
+            <h3 class="sidebar-title">Performance Analytics</h3>
+            
+            <div class="stat-card">
+                <div class="stat-num" id="stat-progress">0/60</div>
+                <div class="stat-meta">
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-num" id="stat-score">0</div>
+                <div class="stat-meta">
+                    <div class="stat-label">Score (No Negative)</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-num" id="stat-accuracy">0%</div>
+                <div class="stat-meta">
+                    <div class="stat-label">Accuracy</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="stat-label" style="margin-bottom: 0.25rem;">Completion Bar</div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="bar-element"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="stat-label" style="margin-bottom: 0.5rem;">Question Response Grid</div>
+                <div class="matrix-grid" id="matrix-element"></div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        const dataset = [
+            {
+                id: 1,
+                co: "CO5, L6",
+                q: "Choose another common goal of SEZ (Special Economic Zones) after economic growth promotion:",
+                options: {
+                    a: "Providing free education to local residents",
+                    b: "International trade reduction",
+                    c: "Promoting diversity of cultures",
+                    d: "Generating employment opportunities"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. Free education is typically managed under structural municipal/state infrastructure budgets rather than direct economic zoning mandates.",
+                    b: "Incorrect. SEZs are purposefully designed to step up and facilitate global trade expansion, not decrease it.",
+                    c: "Incorrect. Cultural initiatives fall outside the primary commercial domain of operational export zones.",
+                    d: "Correct. Generating employment opportunities along with structural trade enhancement represents the fundamental macro-economic layout strategy of SEZs."
+                }
+            },
+            {
+                id: 2,
+                co: "CO5, L1",
+                q: "Publishing false information on the internet is an issue of:",
+                options: {
+                    a: "Computer ethics",
+                    b: "Morality",
+                    c: "Computer equity",
+                    d: "None of the above"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. Disseminating misinformation falls directly within systemic computer and information technology ethics frameworks regarding content fidelity.",
+                    b: "Incorrect. Morality covers broad social conceptions of right and wrong actions independent of explicit digital spaces.",
+                    c: "Incorrect. Computer equity focuses specifically on resolving resource allocation asymmetries and access disparities to hardware/software elements.",
+                    d: "Incorrect. Option (a) accurately covers this dynamic."
+                }
+            },
+            {
+                id: 3,
+                co: "CO5, L2",
+                q: "Trace the areas primarily funded by National Science Foundation (NSF) grants:",
+                options: {
+                    a: "Basic research in science, engineering, and education",
+                    b: "Real estate development",
+                    c: "Retail business expansion",
+                    d: "Media and advertising campaigns"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. The primary institutional purpose of the NSF is funding baseline fundamental academic scientific research and pedagogical engineering structures.",
+                    b: "Incorrect. Real estate investments are privately backed or handled by distinct development ministries.",
+                    c: "Incorrect. Retail systems rely on corporate commercial funding mechanics.",
+                    d: "Incorrect. Creative media campaigns utilize distinct private marketing budgets."
+                }
+            },
+            {
+                id: 4,
+                co: "CO4, L2",
+                q: "Observe the impact of workforce diversity on IT companies:",
+                options: {
+                    a: "Decreases innovation",
+                    b: "Increases creativity and problem-solving",
+                    c: "Limits organizational growth",
+                    d: "Reduces team collaboration"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Evidence shows diverse teams routinely mitigate systemic cognitive biases, resulting in higher innovation yields.",
+                    b: "Correct. Introducing diverse problem-solving methodologies drastically enhances overall creativity and collective system dynamic resolution styles.",
+                    c: "Incorrect. Diversity acts as an organizational multiplier that expands entry into international geographic sectors.",
+                    d: "Incorrect. Communication patterns improve when cross-cultural design frameworks are consciously fostered."
+                }
+            },
+            {
+                id: 5,
+                co: "CO2, L2",
+                q: "A company uses a logo similar to a competitor's unregistered trademark. Which legal principle is violated?",
+                options: {
+                    a: "Copyright infringement",
+                    b: "Patent violation",
+                    c: "Passing off under trademark law",
+                    d: "Breach of certification mark"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Copyright protects structural creative expressions of text, code, or art from duplication, rather than brand representation rules.",
+                    b: "Incorrect. Patents protect functional industrial methodologies, utility frameworks, or specific architectural innovations.",
+                    c: "Correct. The common-law tort of 'passing off' acts explicitly to defend unregistered trademarks when misrepresentations confuse consumers.",
+                    d: "Incorrect. Certification marks verify quality standards (like ISO/Agmark) rather than distinctive commercial identity profiles."
+                }
+            },
+            {
+                id: 6,
+                co: "CO4, L2",
+                q: "The 'Stand Up India' scheme has been started to financially empower whom?",
+                options: {
+                    a: "SC/ST entrepreneurs only",
+                    b: "Women entrepreneurs only",
+                    c: "None of the above",
+                    d: "Both SC/ST and women entrepreneurs"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. It covers SC/ST categories but also includes women entrepreneurs.",
+                    b: "Incorrect. It includes women but also covers SC/ST foundational applicants.",
+                    c: "Incorrect. Option (d) is the complete legislative mandate.",
+                    d: "Correct. Stand Up India systematically mandates commercial bank loans between 10 lakh and 1 crore to at least one SC/ST borrower and one woman borrower per branch."
+                }
+            },
+            {
+                id: 7,
+                co: "CO1, L1",
+                q: "A common ethical issue faced by IT users is:",
+                options: {
+                    a: "Unauthorized sharing of copyrighted content",
+                    b: "Software patenting",
+                    c: "Hardware maintenance delays",
+                    d: "Using outdated programming languages"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. Piracy and peer-to-peer distribution of unlicensed files represent the most persistent digital user ethical violations.",
+                    b: "Incorrect. Patenting is a legal procedural methodology managed by corporate entities, not an baseline consumer ethical violation.",
+                    c: "Incorrect. Hardware delays represent structural supply chain problems rather than direct behavioral ethical misconduct.",
+                    d: "Incorrect. Deprecated language use is a technical lifecycle decision, not an ethical transgression."
+                }
+            },
+            {
+                id: 8,
+                co: "CO6, L4",
+                q: "What is the primary purpose of an organization's security policies?",
+                options: {
+                    a: "To generate profits",
+                    b: "To establish legal requirements",
+                    c: "To guide employees on ethical behavior and asset protection",
+                    d: "To replace legal regulations"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Profits are generated via operational sales metrics and product lifecycles, not protective control profiles.",
+                    b: "Incorrect. Statutory laws are dictated by sovereign legislatures, not internal corporate governance blueprints.",
+                    c: "Correct. Corporate security frameworks outline functional compliance metrics to establish behavioral guidelines and protect system assets.",
+                    d: "Incorrect. Internal directives must align with statutory frameworks and cannot supersede public sovereign laws."
+                }
+            },
+            {
+                id: 9,
+                co: "CO2, L2",
+                q: "If an inventor assigns their rights to another entity, who can apply for the patent?",
+                options: {
+                    a: "Only the original inventor",
+                    b: "The assignee of the true and first inventor",
+                    c: "The government",
+                    d: "Any interested third party"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Legal assignment transfers the underlying filing privilege away from the original designer.",
+                    b: "Correct. Under explicit patent legislation provisions, valid intellectual property applications are pursued by the designated corporate or individual assignee.",
+                    c: "Incorrect. Sovereign governments only grant patents; they do not automatically absorb private filing rights.",
+                    d: "Incorrect. Unrelated parties lack the fundamental ownership nexus required to file patent disclosures."
+                }
+            },
+            {
+                id: 10,
+                co: "CO1, L2",
+                q: "An ethical work environment is characterized by:",
+                options: {
+                    a: "Mutual respect, fairness, and transparency",
+                    b: "Lack of communication",
+                    c: "High employee turnover",
+                    d: "Non-compliance with policies"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. These three parameters represent the core pillars of healthy operational transparency and structural ethical frameworks.",
+                    b: "Incorrect. Siloed communication structures actively hide ethical violations and toxic behaviors.",
+                    c: "Incorrect. Rapid staff turnover usually signals systemic management failures and poor corporate health.",
+                    d: "Incorrect. Policy defiance breaks organizational standards and opens up vulnerability to liability risks."
+                }
+            },
+            {
+                id: 11,
+                co: "CO1, L3",
+                q: "Which of the following cannot be exploited by assigning or by licensing the rights to others?",
+                options: {
+                    a: "Patent",
+                    b: "Design",
+                    c: "Trademark",
+                    d: "None of the above"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. Patents are regularly licensed or assigned to generate royalty revenue streams.",
+                    b: "Incorrect. Industrial designs can be legally assigned or leased via standard corporate contract vehicles.",
+                    c: "Incorrect. Trademarks are frequently leveraged through commercial franchise and brand licensing formats.",
+                    d: "Correct. All the listed properties (Patents, Designs, and Trademarks) can be assigned or licensed, making 'None' the correct choice."
+                }
+            },
+            {
+                id: 12,
+                co: "CO4, L2",
+                q: "Which of the following is a key component of an operational plan?",
+                options: {
+                    a: "Pricing strategy",
+                    b: "Supply chain management",
+                    c: "Customer demographic analysis",
+                    d: "Digital advertising budget"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Pricing is an output of your financial model and marketing mix strategy.",
+                    b: "Correct. Operational plans focus on day-to-day logistics, infrastructure, manufacturing pipelines, and supply chains.",
+                    c: "Incorrect. Demographics belong in the market research section of your business plan.",
+                    d: "Incorrect. Ad budgets belong in the marketing plan."
+                }
+            },
+            {
+                id: 13,
+                co: "CO1, L3",
+                q: "What does a patent primarily serve to protect?",
+                options: {
+                    a: "Brand identity",
+                    b: "Trade secrets",
+                    c: "Inventions and innovations",
+                    d: "Artistic works"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Brand identification is protected by trademark registrations.",
+                    b: "Incorrect. Trade secrets are managed via NDAs and non-disclosure protocols, rather than public patent registry tracking.",
+                    c: "Correct. Patents grant exclusive short-term monopolies over functional, novel, and non-obvious industrial or technological innovations.",
+                    d: "Incorrect. Creative and artistic expressions are protected by copyright law."
+                }
+            },
+            {
+                id: 14,
+                co: "CO3, L5",
+                q: "Evaluate the sequential steps that should be followed when planning a startup business:",
+                options: {
+                    a: "Market Research, Business model, market planning, team building",
+                    b: "Only business model and market planning",
+                    c: "Only research planning",
+                    d: "Only personal resources utilization"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. This end-to-end framework covers validation (research), structural mechanics (model), market strategy, and resource acquisition (team).",
+                    b: "Incorrect. Skipping initial market validation creates high exposure to market fit failure.",
+                    c: "Incorrect. Pure analytical research without execution planning yields no functional corporate structure.",
+                    d: "Incorrect. Relying solely on immediate individual capacities limits enterprise scalability."
+                }
+            },
+            {
+                id: 15,
+                co: "CO1, L1",
+                q: "The first directors of a public company are typically appointed by the:",
+                options: {
+                    a: "Promoters",
+                    b: "Shareholders",
+                    c: "Investor",
+                    d: "None of the above"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. Promoters name the initial provisional board members in the company's Articles of Association to manage registration.",
+                    b: "Incorrect. General shareholders elect permanent directors during subsequent formal annual meetings, not at inception.",
+                    c: "Incorrect. Outside venture investors join the capitalization table after corporate registration is complete.",
+                    d: "Incorrect. Option (a) reflects the correct corporate setup process."
+                }
+            },
+            {
+                id: 16,
+                co: "CO3, L4",
+                q: "Deduce the key focus of NASSCOM's Data Security Council of India (DSCI):",
+                options: {
+                    a: "Managing cloud infrastructure",
+                    b: "Promoting data protection and cybersecurity standards",
+                    c: "Monitoring e-commerce platforms",
+                    d: "Creating IT certification programs"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Cloud engineering is managed by data center providers, not industry policy councils.",
+                    b: "Correct. DSCI is an independent industry body set up by NASSCOM to raise security trust levels and develop data protection guidelines.",
+                    c: "Incorrect. Consumer protection agencies handle commercial transactional monitoring.",
+                    d: "Incorrect. Standard certifications are administered by specialized education providers like CompTIA or EC-Council."
+                }
+            },
+            {
+                id: 17,
+                co: "CO6, L3",
+                q: "What is the main reason for implementing cyber laws in India?",
+                options: {
+                    a: "To encourage unauthorized access to digital systems",
+                    b: "To regulate internet-based activities",
+                    c: "To promote hacking practices",
+                    d: "To protect individuals and businesses from cyber threats"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. Cyber laws criminalize system penetration rather than encouraging it.",
+                    b: "Incorrect. Regulation is a mechanism, but it serves the primary objective of safety and trust.",
+                    c: "Incorrect. Offensive hacking without authorization is penalized under IT Act parameters.",
+                    d: "Correct. Cyber laws build a reliable legal environment that protects systems, data, and users from malicious exploits."
+                }
+            },
+            {
+                id: 18,
+                co: "CO4, L1",
+                q: "Define a business plan:",
+                options: {
+                    a: "A financial report of a company's expenses",
+                    b: "A formal statement outlining business goals and strategies to achieve them",
+                    c: "A document listing company employees",
+                    d: "A report on market competitors"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Expense ledgers reflect historical accounting balance sheets.",
+                    b: "Correct. A business plan is a comprehensive roadmap detailing company objectives, market viability, operational mechanics, and financial paths.",
+                    c: "Incorrect. Detailed personnel lists are handled within internal HR rosters.",
+                    d: "Incorrect. Competitor dossiers are sub-sections within the market analysis segment."
+                }
+            },
+            {
+                id: 19,
+                co: "CO5, L3",
+                q: "Which technological advancement significantly impacted global IT projects in 2023?",
+                options: {
+                    a: "Blockchain for supply chain transparency",
+                    b: "Quantum computing prototypes",
+                    c: "Adoption of 5G networks",
+                    d: "All of the above"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. While true, it is not the only technological factor.",
+                    b: "Incorrect. Quantum research is highly influential, but it coexists with broader mobile infrastructure improvements.",
+                    c: "Incorrect. Cellular infrastructure upgrades are part of a larger trend of converging technologies.",
+                    d: "Correct. The collective development of high-speed 5G, distributed ledger validation, and advanced computation systems together shaped modern global IT architectures."
+                }
+            },
+            {
+                id: 20,
+                co: "CO3, L3",
+                q: "To apply for a bank loan as a startup founder, you must:",
+                options: {
+                    a: "Submit a detailed business plan, financial projections, and collateral",
+                    b: "Open a savings account with a fixed deposit",
+                    c: "Hire a financial consultant for tax filing",
+                    d: "Wait for government grants before applying"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. Traditional financial institutions require complete documentation of cash flows, operational forecasts, and risk mitigation tools before extending credit.",
+                    b: "Incorrect. Regular retail savings accounts do not satisfy institutional underwriting criteria for business lines of credit.",
+                    c: "Incorrect. Tax compliance is an ongoing operational duty, not an initial loan underwriting requirement.",
+                    d: "Incorrect. Public grants operate independently from private bank credit approvals."
+                }
+            },
+            {
+                id: 21,
+                co: "CO1, L1",
+                q: "Scenario: Your IT startup has reached a point where it is making a profit, covering all expenses. What financial term defines this point?",
+                options: {
+                    a: "Burn Rate",
+                    b: "Cash Flow",
+                    c: "Break-Even Point",
+                    d: "Revenue Stream"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Burn rate measures the pace at which a pre-revenue startup spends its cash reserves.",
+                    b: "Incorrect. Cash flow describes the movement of cash into and out of a business over time.",
+                    c: "Correct. The break-even point is the operational milestone where total revenues match total fixed and variable costs.",
+                    d: "Incorrect. A revenue stream refers to a specific source of income, not a balance point."
+                }
+            },
+            {
+                id: 22,
+                co: "CO1, L2",
+                q: "What does 'whistleblowing' refer to?",
+                options: {
+                    a: "A game played during breaks in a workplace",
+                    b: "Reporting illegal or unethical behavior within an organization",
+                    c: "Sharing sensitive information on social media platforms",
+                    d: "A form of hacking"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. It is a critical governance and ethical mechanism, not a recreational game.",
+                    b: "Correct. Whistleblowing is the disclosure of internal corporate misconduct, safety violations, or illegal acts to regulatory bodies or public channels.",
+                    c: "Incorrect. Unchecked social media dissemination often breaches non-disclosure contracts without utilizing proper legal whistleblowing protections.",
+                    d: "Incorrect. Whistleblowing relies on insider access to expose policy violations, not external technical network exploitation."
+                }
+            },
+            {
+                id: 23,
+                co: "CO6, L2",
+                q: "Which scenario exemplifies an ethical dilemma in project management?",
+                options: {
+                    a: "Choosing between two programming languages",
+                    b: "Balancing project deadlines with security testing requirements",
+                    c: "Allocating budget for team training",
+                    d: "Selecting a cloud service provider"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Choosing between languages is a purely functional engineering architecture decision.",
+                    b: "Correct. Forcing product releases to meet contractual deadlines by skipping security audits creates a direct conflict between business metrics and user safety.",
+                    c: "Incorrect. Professional development funding is a standard operational resource allocation task.",
+                    d: "Incorrect. Selecting vendors depends on availability, pricing, and system compliance metrics."
+                }
+            },
+            {
+                id: 24,
+                co: "CO2, L2",
+                q: "To prevent IP theft in a manufacturing process, which integrated approach is MOST effective?",
+                options: {
+                    a: "Use non-disclosure agreements (NDAs), file patents, and conduct regular IP audits",
+                    b: "Share all designs publicly to establish prior art",
+                    c: "Avoid documenting processes",
+                    d: "Rely solely on employee loyalty"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. This strategy blends legal protections (NDAs), statutory monopolies (patents), and systematic discovery tools (audits).",
+                    b: "Incorrect. Public disclosure creates open source access, which prevents you from securing exclusive patent rights.",
+                    c: "Incorrect. Obscurity makes quality control impossible and fails to establish proper legal ownership records.",
+                    d: "Incorrect. Loyalty is an unmeasured variable that offers no legal recourse in trade secret litigation."
+                }
+            },
+            {
+                id: 25,
+                co: "CO5, L5",
+                q: "What is the main purpose of a product-based IT company?",
+                options: {
+                    a: "Providing software development services",
+                    b: "Offering customer support and data entry",
+                    c: "Developing and selling software or hardware products",
+                    d: "Providing IT consulting services"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Service-based firms build custom systems tailored to specific client contracts.",
+                    b: "Incorrect. Business Process Outsourcing (BPO) centers manage routine client operational tasks.",
+                    c: "Correct. Product-focused firms build scalable off-the-shelf software or hardware systems to sell to broader target markets.",
+                    d: "Incorrect. Advisory services fall under consulting business models, not packaged product solutions."
+                }
+            },
+            {
+                id: 26,
+                co: "CO1, L1",
+                q: "Minimum subscription should be received within how many days?",
+                options: {
+                    a: "110 days",
+                    b: "120 days",
+                    c: "165 days",
+                    d: "158 days"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. This timeline falls short of standard statutory company registration requirements.",
+                    b: "Correct. Under standard corporate regulations, if the minimum subscription is not raised within 120 days of prospectus issuance, capital must be returned to investors.",
+                    c: "Incorrect. This delay exceeds legal limits for public offering management.",
+                    d: "Incorrect. This timeline does not match established corporate governance standards."
+                }
+            },
+            {
+                id: 27,
+                co: "CO1, L1",
+                q: "In which year did India's IT Act come into existence?",
+                options: {
+                    a: "2000",
+                    b: "2001",
+                    c: "2004",
+                    d: "2005"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. The landmark Information Technology Act was enacted by the Indian Parliament in the year 2000.",
+                    b: "Incorrect. The legal framework was already established prior to 2001.",
+                    c: "Incorrect. 2004 saw major updates to cyber infrastructure guidelines, but the original Act was older.",
+                    d: "Incorrect. 2005 is notable for the Right to Information Act, not the inception of the IT Act."
+                }
+            },
+            {
+                id: 28,
+                co: "CO1, L1",
+                q: "What do trademarks primarily serve to protect?",
+                options: {
+                    a: "To safeguard innovations",
+                    b: "To safeguard brand names and logos",
+                    c: "To protect artistic works of all kinds",
+                    d: "To protect corporate procedures"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Technical innovations are protected by patent registration frameworks.",
+                    b: "Correct. Trademarks protect trade names, logos, slogans, and distinctive identifiers that prevent market confusion.",
+                    c: "Incorrect. Creative and artistic properties fall under copyright protection protocols.",
+                    d: "Incorrect. Operational corporate procedures are protected as trade secrets via internal security controls."
+                }
+            },
+            {
+                id: 29,
+                co: "CO1, L1",
+                q: "A multinational company is accused of unethical labor practices. What would be the best ethical response?",
+                options: {
+                    a: "Ignore the accusations to protect the company's reputation",
+                    b: "Blame external factors for the situation",
+                    c: "Reduce employee benefits to recover financial losses",
+                    d: "Investigate and take corrective actions to improve ethical standards"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. Sweeping complaints aside breaches basic corporate transparency standards and worsens public fallout.",
+                    b: "Incorrect. Deflecting blame avoids accountability and leaves supply chain vulnerabilities unresolved.",
+                    c: "Incorrect. penalizing workers worsens internal workplace culture and ethics violations.",
+                    d: "Correct. Conducting an independent investigation and fixing labor practices aligns with corporate social responsibility (CSR) guidelines."
+                }
+            },
+            {
+                id: 30,
+                co: "CO3, L6",
+                q: "What Indian government agency is in charge of regulating Software Technology Parks (STPs)?",
+                options: {
+                    a: "Ministry of Finance",
+                    b: "Ministry of Information and Broadcasting",
+                    c: "Ministry of Home Affairs",
+                    d: "Ministry of Commerce and Industry"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. The Finance Ministry sets macroeconomic tax policies and fiscal budgets.",
+                    b: "Incorrect. The I&B Ministry regulates public media, television networks, and print publications.",
+                    c: "Incorrect. The Home Affairs Ministry handles domestic security and border management policies.",
+                    d: "Correct. The Ministry of Commerce and Industry manages international trade zones, exports, and industrial technology parks."
+                }
+            },
+            {
+                id: 31,
+                co: "CO3, L6",
+                q: "Express the primary goal of Special Economic Zones (SEZs) in India:",
+                options: {
+                    a: "To encourage domestic consumption",
+                    b: "To promote the import of foreign goods",
+                    c: "To limit international trade",
+                    d: "To boost exports and attract foreign investment"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. SEZs are structured around external trade development, not internal consumer retail cycles.",
+                    b: "Incorrect. These zones aim to reduce import dependencies by boosting domestic production capability.",
+                    c: "Incorrect. SEZs aim to expand participation in global markets, not restrict trade.",
+                    d: "Correct. The policy design of an SEZ relies on using tax breaks and infrastructure to drive foreign direct investment (FDI) and boost exports."
+                }
+            },
+            {
+                id: 32,
+                co: "CO4, L2",
+                q: "How can a startup evaluate its success in the initial stages?",
+                options: {
+                    a: "By assessing market penetration and revenue growth",
+                    b: "By focusing only on the product design",
+                    c: "By hiring more employees",
+                    d: "By avoiding marketing expenses"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. Early startup traction is measured by customer acquisition velocity, market share gains, and revenue milestones.",
+                    b: "Incorrect. Great product designs still fail if they do not find verified market demand.",
+                    c: "Incorrect. Adding staff increases fixed overhead costs, which can artificially distort your burn rate indicators.",
+                    d: "Incorrect. Cutting marketing spend entirely can lower customer awareness and stall initial traction."
+                }
+            },
+            {
+                id: 33,
+                co: "CO6, L1",
+                q: "What does the term 'cyber forensics' refer to?",
+                options: {
+                    a: "The study of cybercriminals",
+                    b: "Investigating cybercrimes using scientific methods to preserve digital evidence",
+                    c: "Prevention of cybercrimes",
+                    d: "Developing cybersecurity software"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. The psychological and sociological study of threat actors falls under criminology.",
+                    b: "Correct. Cyber forensics focuses on identifying, preserving, extracting, and documenting digital evidence for use in legal proceedings.",
+                    c: "Incorrect. Preventing attacks is the job of defensive security and perimeter control teams.",
+                    d: "Incorrect. Writing defensive applications belongs to the secure software development lifecycle."
+                }
+            },
+            {
+                id: 34,
+                co: "CO3, L1",
+                q: "Which government scheme provides incentives to IT-based startups in designated zones?",
+                options: {
+                    a: "Special Economic Zones (SEZ)",
+                    b: "Make in India",
+                    c: "Digital India",
+                    d: "MSME Udyog Aadhaar"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. The SEZ program offers targeted fiscal incentives, duty-free imports, and regulatory carve-outs for export-oriented IT operations.",
+                    b: "Incorrect. Make in India is a broad initiative focused primarily on physical factory setups and domestic manufacturing capacity.",
+                    c: "Incorrect. Digital India focuses on digitizing public service delivery and upgrading rural internet access infrastructure.",
+                    d: "Incorrect. Udyog Aadhaar functions as a registration portal for micro, small, and medium businesses to access banking benefits."
+                }
+            },
+            {
+                id: 35,
+                co: "CO1, L1",
+                q: "What does the term 'intellectual property' refer to in IT?",
+                options: {
+                    a: "Tangible assets like hardware",
+                    b: "Rights to ideas, inventions, and creations of the mind",
+                    c: "Physical ownership of computer systems",
+                    d: "Organizational IT infrastructure"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Physical servers and routing equipment are classified as tangible capital assets.",
+                    b: "Correct. Intellectual property covers intangible creations—such as algorithms, software code, UI designs, and brand symbols—that are protected by patents, copyrights, and trademarks.",
+                    c: "Incorrect. Property ownership refers to physical asset management protocols.",
+                    d: "Incorrect. Network architecture is a structural arrangement of physical components, not an intellectual property category."
+                }
+            },
+            {
+                id: 36,
+                co: "CO5, L4",
+                q: "What is a Chief Information Security Officer's (CISO) main responsibility in terms of policy compliance?",
+                options: {
+                    a: "Enforcing policies without question",
+                    b: "Establishing policies that prioritize financial gain",
+                    c: "Ensuring that policies align with legal and ethical requirements",
+                    d: "Ignoring all policies to promote innovation"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Blind enforcement without regular audits creates rigid workflows that can leave security gaps.",
+                    b: "Incorrect. Profit metrics belong to business line managers; the CISO focuses on managing security risks and ensuring corporate compliance.",
+                    c: "Correct. The CISO ensures the company's internal information security policies comply with statutory regulations, privacy laws, and ethical standards.",
+                    d: "Incorrect. Bypassing security protocols to speed up development introduces major liability risks and exposes the firm to data breaches."
+                }
+            },
+            {
+                id: 37,
+                co: "CO1, L3",
+                q: "Why is it crucial for companies to keep track of patent information in their sector?",
+                options: {
+                    a: "To discourage innovation",
+                    b: "To keep track of competitors' innovations and technology trends",
+                    c: "To sue competitors for patent infringement",
+                    d: "To prevent competitors from obtaining patents"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Tracking patent data helps companies spot technology trends, which can actually spark internal research and innovation.",
+                    b: "Correct. Patent analysis helps engineering teams monitor competitor technology paths, avoid redundant R&D, and check for infringement risks early.",
+                    c: "Incorrect. While lawsuits happen, the primary strategic goal of patent tracking is mapping market trends and avoiding infringement.",
+                    d: "Incorrect. Patent offices grant patents based on novelty; third parties cannot block a patent unless they can prove valid prior art."
+                }
+            },
+            {
+                id: 38,
+                co: "CO1, L3",
+                q: "A design can also be registered under the:",
+                options: {
+                    a: "Trademark Act",
+                    b: "Patent Act",
+                    c: "Geographical Indication Act",
+                    d: "Copyright Act"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. Trademarks protect logos and brand identifiers rather than purely aesthetic industrial product designs.",
+                    b: "Incorrect. Patents protect functional methods and technological utility, not pure visual appearance.",
+                    c: "Incorrect. GIs link product quality to a specific geographic origin (like Darjeeling tea).",
+                    d: "Correct. Aesthetic visual designs can often receive dual protection under both the Designs Act and explicit Copyright provisions for artistic works."
+                }
+            },
+            {
+                id: 39,
+                co: "CO5, L5",
+                q: "How will the IT industry benefit from recent technological developments like AI and machine learning?",
+                options: {
+                    a: "By decreasing the demand for qualified IT workers",
+                    b: "Automating tedious processes and enhancing decision-making",
+                    c: "Raising the cost of IT services",
+                    d: "Doing away with the requirement for cybersecurity measures"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. AI shifts worker demand toward advanced skills like data engineering and prompt orchestration, rather than reducing headcount across the board.",
+                    b: "Correct. Integrating machine learning pipelines speeds up data parsing, automates routine operational tasks, and provides deeper analytical insights.",
+                    c: "Incorrect. Automation lowers marginal operational costs, making services more affordable over time.",
+                    d: "Incorrect. AI introduces new security vulnerabilities (like adversarial prompt injection), which actually increases the need for robust cyber defense frameworks."
+                }
+            },
+            {
+                id: 40,
+                co: "CO5, L1",
+                q: "Revenue projections are often found in which component of a Startup business plan?",
+                options: {
+                    a: "Appendices",
+                    b: "Personal Financial Statement",
+                    c: "Operational Plan",
+                    d: "Financial Plan"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. The appendix holds secondary reference materials like team resumes or legal permits.",
+                    b: "Incorrect. Personal statements show the founder's private net worth, not the business entity's forward-looking revenue model.",
+                    c: "Incorrect. Operational plans map logistical workflows and facilities management details.",
+                    d: "Correct. The financial plan contains forward-looking financial balance sheets, break-even models, cash flow forecasts, and revenue projections."
+                }
+            },
+            {
+                id: 41,
+                co: "CO3, L2",
+                q: "Describe the purpose of the Software Technology Parks (STPs) scheme:",
+                options: {
+                    a: "To build physical parks for recreation",
+                    b: "To encourage software exports by providing infrastructure and tax incentives",
+                    c: "To promote agricultural development",
+                    d: "To regulate IT company profits"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. These are dedicated commercial technology hubs, not recreational public parks.",
+                    b: "Correct. The STPI statutory blueprint drives national software export performance by providing high-speed data communication links and tax exemptions.",
+                    c: "Incorrect. Agritech programs are handled under separate agricultural ministry guidelines.",
+                    d: "Incorrect. The scheme supports business growth through incentives, rather than directly capping corporate profits."
+                }
+            },
+            {
+                id: 42,
+                co: "CO4, L2",
+                q: "Identify the role of a General Company Description in attracting investors:",
+                options: {
+                    a: "Focuses only on technical aspects",
+                    b: "Lists employees' daily tasks",
+                    c: "Explains the business model and vision",
+                    d: "Replaces financial projections"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Overly technical profiles can obscure the core market opportunity for investment partners.",
+                    b: "Incorrect. Daily task tallies belong in internal operational manuals, not high-level investor presentations.",
+                    c: "Correct. This narrative section introduces the company's core mission, market focus, business model, and strategic vision to prospective investors.",
+                    d: "Incorrect. The company overview introduces the business plan, but it cannot replace necessary quantitative financial spreadsheets."
+                }
+            },
+            {
+                id: 43,
+                co: "CO4, L1",
+                q: "Tasks that help an employee get ready for more responsibility are classified as:",
+                options: {
+                    a: "Education",
+                    b: "Motivation",
+                    c: "Development",
+                    d: "Inducement"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Education delivers general conceptual knowledge rather than long-term corporate leadership training.",
+                    b: "Incorrect. Motivation uses behavioral rewards to keep current performance high.",
+                    c: "Correct. Professional development initiatives use targeted mentorship and broader scope tasks to prepare talent for future leadership roles.",
+                    d: "Incorrect. Inducement uses short-term incentives to achieve immediate compliance or recruitment goals."
+                }
+            },
+            {
+                id: 44,
+                co: "CO1, L2",
+                q: "Improving corporate ethics is BEST achieved by:",
+                options: {
+                    a: "Reducing employee benefits",
+                    b: "Implementing whistleblower protection policies",
+                    c: "Avoiding transparency in financial reports",
+                    d: "Ignoring customer complaints"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Cutting compensation can lower employee morale and increase compliance risks.",
+                    b: "Correct. Creating safe, retaliation-free reporting channels helps teams catch and resolve ethical lapses before they escalate.",
+                    c: "Incorrect. Hiding financial data hurts corporate transparency and violates ethical accounting rules.",
+                    d: "Incorrect. Ignoring user feedback hides operational issues and breaks down consumer trust."
+                }
+            },
+            {
+                id: 45,
+                co: "CO5L2",
+                q: "What is the primary aim of the 'Startup India' initiative?",
+                options: {
+                    a: "To support IT companies only",
+                    b: "To promote and support entrepreneurship and startups in India",
+                    c: "To limit foreign investment in Indian startups",
+                    d: "To provide tax relief for established businesses"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. The program covers all innovative sectors, including biotechnology, healthcare, and agriculture, not just IT.",
+                    b: "Correct. Startup India builds an inclusive national ecosystem through tax holidays, simplified compliance, patent fast-tracking, and funding support.",
+                    c: "Incorrect. The initiative aims to streamline international venture capital access to help domestic firms scale.",
+                    d: "Incorrect. Incentives are explicitly reserved for early-stage startups, not legacy corporate entities."
+                }
+            },
+            {
+                id: 46,
+                co: "CO3, L4",
+                q: "Which scheme offers export promotion for IT companies in India?",
+                options: {
+                    a: "SEZ Scheme",
+                    b: "PMEGP",
+                    c: "Digital India",
+                    d: "Mudra Yojana"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. The Special Economic Zone (SEZ) framework provides fiscal benefits and infrastructure specifically designed to support export-focused IT operations.",
+                    b: "Incorrect. The Prime Minister's Employment Generation Programme focuses on creating local livelihoods through micro-enterprises, not tech exports.",
+                    c: "Incorrect. Digital India is a governance initiative aimed at upgrading public digital infrastructure.",
+                    d: "Incorrect. Mudra Yojana provides micro-credit refinancing for small commercial shops and local vendors."
+                }
+            },
+            {
+                id: 47,
+                co: "CO6, L2",
+                q: "To what extent does Section 66 of the Indian IT Act address cybercrime, and what penalties apply in this context?",
+                options: {
+                    a: "Putting antivirus into the victim system",
+                    b: "Cracking or illegally hacking into any system",
+                    c: "Stealing hardware components",
+                    d: "Stealing hardware components"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Deploying defensive security applications is a remediation step, not a criminal act.",
+                    b: "Correct. Section 66 deals directly with unauthorized data access, system hacking, and data manipulation, carrying penalties of up to 3 years in prison or fines up to 5 lakh rupees.",
+                    c: "Incorrect. Physical asset theft falls under common larceny provisions in the Indian Penal Code, not cyber law.",
+                    d: "Incorrect. Duplicated option placeholder from source text transcription."
+                }
+            },
+            {
+                id: 48,
+                co: "CO4, L1",
+                q: "To create a more solid financial strategy, you'll need which of the following?",
+                options: {
+                    a: "Consider employee lay-offs",
+                    b: "Prioritize your needs",
+                    c: "Identify your target market",
+                    d: "Research other companies"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Layoffs are a reactive cost-cutting measure, not a foundational strategy planning step.",
+                    b: "Correct. Solid financial management requires prioritising capital allocation toward critical operational needs to prevent liquidity shortfalls.",
+                    c: "Incorrect. Target marketing is an essential step, but it belongs to your customer acquisition strategy rather than core financial management.",
+                    d: "Incorrect. Competitor research is part of your market analysis profile, not your internal financial plan."
+                }
+            },
+            {
+                id: 49,
+                co: "CO4, L2",
+                q: "The core purpose of a break-even analysis is to:",
+                options: {
+                    a: "Determine the point at which the business becomes profitable",
+                    b: "Estimate future employee hiring needs",
+                    c: "Calculate tax liabilities",
+                    d: "Forecast market trends"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. A break-even analysis identifies the exact sales volume needed to cover total operating costs, marking the start of net profitability.",
+                    b: "Incorrect. Workforce scaling is managed via human resource operational capacity plans.",
+                    c: "Incorrect. Corporate tax liabilities are calculated based on net taxable income tables at the end of the fiscal year.",
+                    d: "Incorrect. Market forecasting relies on macro trend analysis, not internal cost matching."
+                }
+            },
+            {
+                id: 50,
+                co: "CO1, L5",
+                q: "Computer crime includes:",
+                options: {
+                    a: "Creating and spreading viruses",
+                    b: "Stealing a credit card number online",
+                    c: "Unauthorized use of a mainframe computer",
+                    d: "All of the above"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. While true, this is only one type of digital crime.",
+                    b: "Incorrect. Financial identity theft online is a major cybercrime, but it is part of a larger list.",
+                    c: "Incorrect. Unauthorized system entry is illegal, but it does not cover the whole scope of cybercrime.",
+                    d: "Correct. All of these actions involve using digital tools or networks to cause harm, manipulate data, or access systems without permission."
+                }
+            },
+            {
+                id: 51,
+                co: "CO2, L3",
+                q: "Relate the suitable example from the following that can be considered a trademark:",
+                options: {
+                    a: "A famous actor's signature",
+                    b: "A unique packaging design for a product",
+                    c: "A government-issued certification for organic products",
+                    d: "A company's mission statement"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Individual signatures fall under personality rights and publicity protections rather than commercial product branding.",
+                    b: "Correct. Distinctive commercial shapes and trade dress configurations serve to identify product origins and can be registered as trademarks.",
+                    c: "Incorrect. Regulatory quality labels are classified as certification marks, which operate under different rules than standard brand trademarks.",
+                    d: "Incorrect. Internal mission statements explain corporate values; they do not serve as distinct consumer-facing product identifiers."
+                }
+            },
+            {
+                id: 52,
+                co: "CO6, L3",
+                q: "Choose which of the following is an example of an organizational policy:",
+                options: {
+                    a: "The Information Technology Act, 2000",
+                    b: "The U.S. Constitution",
+                    c: "The Copyright Act",
+                    d: "A company's acceptable use policy for internet access"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. The IT Act is a federal statute passed by parliament, not an internal corporate rule.",
+                    b: "Incorrect. Constitutions provide baseline sovereign legal foundations for entire countries.",
+                    c: "Incorrect. Copyright laws are statutory legal frameworks enacted by national governments.",
+                    d: "Correct. An acceptable use policy is an internal corporate directive that outlines behavioral and safety rules for employees using company resources."
+                }
+            },
+            {
+                id: 53,
+                co: "CO1, L2",
+                q: "A company whose shares are easily and freely transferred is a:",
+                options: {
+                    a: "Private Company",
+                    b: "Public Company",
+                    c: "Both private and public companies",
+                    d: "None of the above"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Private companies have legal restrictions in their articles that limit the transfer of shares to outside parties.",
+                    b: "Correct. Public companies allow shares to be freely traded on open stock exchanges without requiring permission from board directors.",
+                    c: "Incorrect. These corporate structures have opposite rules regarding share liquidity and transferability.",
+                    d: "Incorrect. Option (b) correctly states the legal standard for public companies."
+                }
+            },
+            {
+                id: 54,
+                co: "L1",
+                q: "All definitions of Corporate Social Responsibility (CSR) recognize that:",
+                options: {
+                    a: "Companies have a responsibility for their impact on society and the environment",
+                    b: "The natural environment should be the main focus of CSR activities",
+                    c: "Business ethics is a complex issue",
+                    d: "Companies must pay equal attention to business ethics and sustainability"
+                },
+                correct: "a",
+                explanations: {
+                    a: "Correct. The baseline principle of CSR is that corporations are accountable for how their business activities affect society and the environment.",
+                    b: "Incorrect. Environmental sustainability is important, but CSR also covers human rights, workplace safety, and community economic development.",
+                    c: "Incorrect. This is a general statement about ethics, not the core definition of corporate accountability.",
+                    d: "Incorrect. While balancing these priorities is ideal, it does not capture the fundamental rule that corporations are responsible for their social impact."
+                }
+            },
+            {
+                id: 55,
+                co: "CO6, L4",
+                q: "What drives cybercriminals to launch cyberattacks in the first place?",
+                options: {
+                    a: "Promoting ethical hacking techniques",
+                    b: "Acquiring vulnerabilities and using them for financial benefit",
+                    c: "Raising awareness of cybersecurity issues",
+                    d: "Fighting for more robust privacy rights"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. White-hat ethical hackers report vulnerabilities responsibly to protect systems, rather than exploiting them for harm.",
+                    b: "Correct. The vast majority of malicious cyber activity is driven by financial profit, achieved through tactics like ransomware extortion and data theft.",
+                    c: "Incorrect. Security teams find vulnerabilities to raise awareness, whereas criminals seek to exploit them secretly.",
+                    d: "Incorrect. Threat actors breach databases and leak private information, directly undermining privacy rights."
+                }
+            },
+            {
+                id: 56,
+                co: "CO3, L2",
+                q: "Describe business organizations that practice CSR:",
+                options: {
+                    a: "Don't care about how their behavior affects other people",
+                    b: "Consider only financial gains",
+                    c: "Take accountability for their action's effects on people and the planet",
+                    d: "Putting shareholders' needs before all others"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Ignoring social impact is the exact opposite of practicing Corporate Social Responsibility.",
+                    b: "Incorrect. Focusing only on financial metrics aligns with strict shareholder prioritization models, not CSR.",
+                    c: "Correct. CSR-driven businesses actively track and manage their impact on employees, local communities, and the environment alongside financial performance.",
+                    d: "Incorrect. CSR uses a stakeholder model that considers employees, consumers, and communities, rather than focusing solely on shareholders."
+                }
+            },
+            {
+                id: 57,
+                co: "CO2, L2",
+                q: "A new software application can be protected under which IP category?",
+                options: {
+                    a: "Patent",
+                    b: "Trademark",
+                    c: "Service mark",
+                    d: "Copyright"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. Software code is rarely patented unless it is tied to an innovative hardware system or industrial process.",
+                    b: "Incorrect. Trademarks protect product brand names and logos, not the underlying code.",
+                    c: "Incorrect. Service marks protect service branding, not utility applications.",
+                    d: "Correct. Software source code is legally classified as a literary work and receives automatic protection under international copyright law."
+                }
+            },
+            {
+                id: 58,
+                co: "CO6, L4",
+                q: "What is cybercrime primarily focused on?",
+                options: {
+                    a: "Intellectual property protection",
+                    b: "Physical violence",
+                    c: "Online criminal activities",
+                    d: "Environmental conservation"
+                },
+                correct: "c",
+                explanations: {
+                    a: "Incorrect. Cyber laws help protect intellectual property, but cybercriminals look to exploit or steal it.",
+                    b: "Incorrect. Physical security threats fall under local penal codes rather than cyber law enforcement frameworks.",
+                    c: "Correct. Cybercrime covers illegal activities conducted across digital networks, such as phishing, identity theft, unauthorized data access, and system disruption.",
+                    d: "Incorrect. Digital crime investigation has no structural connection to environmental conservation projects."
+                }
+            },
+            {
+                id: 59,
+                co: "CO5, L2",
+                q: "What is the main function of STPI (Software Technology Parks of India)?",
+                options: {
+                    a: "To regulate cybersecurity laws",
+                    b: "To promote software exports and provide infrastructure",
+                    c: "To provide loans to IT startups",
+                    d: "To conduct IT training programs"
+                },
+                correct: "b",
+                explanations: {
+                    a: "Incorrect. Digital statutory regulations are enforced by CERT-In and the Ministry of Electronics and Information Technology.",
+                    b: "Correct. STPI was established to drive national software development by providing high-speed internet links, state-of-the-art incubation infrastructure, and export incentives.",
+                    c: "Incorrect. Financial loans are handled by commercial banks and specific development programs like SIDBI.",
+                    d: "Incorrect. While STPI supports the industry, professional IT certifications are managed by universities and private educational bodies."
+                }
+            },
+            {
+                id: 60,
+                co: "L6",
+                q: "Select the benefits available to verified startups under the Startup India scheme:",
+                options: {
+                    a: "Rebate on application filing fees",
+                    b: "Fast-tracking of startup patent applications",
+                    c: "Access to a panel of facilitators to assist in filing IP applications",
+                    d: "All of the above"
+                },
+                correct: "d",
+                explanations: {
+                    a: "Incorrect. While true, this is only part of the incentives package.",
+                    b: "Incorrect. Fast-track patent processing is an option, but it comes alongside other benefits.",
+                    c: "Incorrect. Free legal facilitation is available, but it is part of a larger support framework.",
+                    d: "Correct. The program combines up to an 80% discount on filing fees, fast-track patent processing, and free legal facilitation to help early-stage ventures protect their intellectual property."
+                }
+            }
+        ];
+
+        let state = {};
+
+        function initQuiz() {
+            const workspace = document.getElementById('quiz-space');
+            const matrixGrid = document.getElementById('matrix-element');
+            
+            let htmlBuffer = '';
+            let matrixBuffer = '';
+
+            dataset.forEach((item) => {
+                htmlBuffer += `
+                    <div class="question-card" id="card-${item.id}">
+                        <div class="question-meta">
+                            <span class="badge-num">Q ${item.id}</span>
+                            <span class="badge-co">${item.co}</span>
+                        </div>
+                        <div class="question-text">${item.q}</div>
+                        <div class="options-group">
+                            ${Object.entries(item.options).map(([key, val]) => `
+                                <label class="option-ui" id="ui-${item.id}-${key}">
+                                    <input type="radio" name="input-${item.id}" value="${key}" onclick="evaluateSelection(${item.id}, '${key}')">
+                                    <span><strong>(${key.toUpperCase()})</strong> ${val}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="explanation-panel">
+                            <div class="panel-heading">Deep-Dive Concept Explanations</div>
+                            <div class="opt-desc-line"><strong>(A)</strong> ${item.explanations.a}</div>
+                            <div class="opt-desc-line"><strong>(B)</strong> ${item.explanations.b}</div>
+                            <div class="opt-desc-line"><strong>(C)</strong> ${item.explanations.c}</div>
+                            <div class="opt-desc-line"><strong>(D)</strong> ${item.explanations.d}</div>
+                        </div>
+                    </div>
+                `;
+                
+                matrixBuffer += `<div class="matrix-cell" id="cell-${item.id}">${item.id}</div>`;
+            });
+
+            workspace.innerHTML = htmlBuffer;
+            matrixGrid.innerHTML = matrixBuffer;
+        }
+
+        function evaluateSelection(qId, selected) {
+            const questionData = dataset.find(q => q.id === qId);
+            state[qId] = selected;
+
+            const card = document.getElementById(`card-${qId}`);
+            const currentCell = document.getElementById(`cell-${qId}`);
+            
+            // Highlight outcomes
+            if(selected === questionData.correct) {
+                card.classList.add('correct-card');
+                document.getElementById(`ui-${qId}-${selected}`).classList.add('state-correct');
+                currentCell.classList.add('active-correct');
+            } else {
+                card.classList.add('incorrect-card');
+                document.getElementById(`ui-${qId}-${selected}`).classList.add('state-incorrect');
+                document.getElementById(`ui-${qId}-${questionData.correct}`).classList.add('state-reveal');
+                currentCell.classList.add('active-incorrect');
+            }
+
+            // Disable field interaction once clicked
+            card.querySelectorAll('input[type="radio"]').forEach(radio => radio.disabled = true);
+            refreshStats();
+        }
+
+        function refreshStats() {
+            const total = dataset.length;
+            const attempted = Object.keys(state).length;
+            
+            let cleanScore = 0;
+            dataset.forEach(item => {
+                if(state[item.id] && state[item.id] === item.correct) {
+                    cleanScore++;
+                }
+            });
+
+            const accuracyVal = attempted > 0 ? Math.round((cleanScore / attempted) * 100) : 0;
+            const factorPercent = (attempted / total) * 100;
+
+            document.getElementById('stat-progress').innerText = `${attempted}/${total}`;
+            document.getElementById('stat-score').innerText = cleanScore;
+            document.getElementById('stat-accuracy').innerText = `${accuracyVal}%`;
+            document.getElementById('bar-element').style.width = `${factorPercent}%`;
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
